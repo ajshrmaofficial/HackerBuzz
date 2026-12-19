@@ -454,7 +454,7 @@ const Header = memo(
     bottomSheetRef,
   }: {
     postData: HN_ITEM_TYPE;
-    bottomSheetRef: RefObject<BottomSheetMethods>;
+    bottomSheetRef: RefObject<BottomSheetMethods | null>;
   }) => {
     const { colors } = useTheme();
     return (
@@ -486,7 +486,7 @@ const CommentsList = memo(
     bottomSheetRef,
   }: {
     postData: HN_ITEM_TYPE;
-    bottomSheetRef: RefObject<BottomSheetMethods>;
+    bottomSheetRef: RefObject<BottomSheetMethods | null>;
   }) => {
     const queryClient = useQueryClient();
     const { colors } = useTheme();
@@ -582,7 +582,6 @@ const CommentsList = memo(
           renderItem={renderItem}
           keyExtractor={keyExtractor}
           ListHeaderComponent={listHeader}
-          estimatedItemSize={132}
           extraData={collapseSignature}
           contentContainerStyle={{
             paddingBottom: 16,
@@ -600,7 +599,7 @@ const HeaderActions = memo(
     bottomSheetRef,
   }: {
     postData: HN_ITEM_TYPE;
-    bottomSheetRef: React.RefObject<BottomSheet>;
+    bottomSheetRef: React.RefObject<BottomSheet | null>;
   }) => {
     const { colors } = useTheme();
     const { addBookmark, removeBookmark, checkIsBookmark } = useBookmarks();
@@ -664,10 +663,10 @@ const HeaderActions = memo(
           <View style={styles.metaChips}>
             {[
               ["by", "user", postData.by ?? "—"],
-              ["score", "like2", String(postData.score ?? "—")],
+              ["score", "like", String(postData.score ?? "—")],
               [
                 "time",
-                "clockcircleo",
+                "clock-circle",
                 formatDistanceToNow(fromUnixTime(postData.time), {
                   addSuffix: true,
                 }),
@@ -675,7 +674,7 @@ const HeaderActions = memo(
             ].map(([key, icon, label]) => (
               <View style={styles.iconRow} key={key as string}>
                 <AntDesign
-                  name={icon as "like2" | "user" | "clockcircleo"}
+                  name={icon as "like" | "user" | "clock-circle"}
                   size={12}
                   color={colors.textSecondary}
                 />
@@ -697,7 +696,7 @@ const HeaderActions = memo(
               hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
               accessibilityLabel="Share"
             >
-              <AntDesign name="sharealt" size={20} color={colors.backButton} />
+              <AntDesign name="share-alt" size={20} color={colors.backButton} />
             </TouchableOpacity>
             <TouchableOpacity
               onPress={handleBookmark}

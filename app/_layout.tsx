@@ -6,13 +6,18 @@ import { StatusBar } from "expo-status-bar";
 import React, { useEffect, useMemo } from "react";
 import SettingsIcon from "@/components/settingsIcon";
 import BookmarkIcon from "@/components/bookmarkIcon";
-import type { NativeStackNavigationOptions } from '@react-navigation/native-stack';
 import { BookmarkProvider } from "../utility/bookmarkContext";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as SplashScreen from 'expo-splash-screen';
 
 const queryClient = new QueryClient();
+
+// Derived from expo-router's Stack so we don't depend on @react-navigation/native-stack directly
+type NativeStackNavigationOptions = Exclude<
+  NonNullable<React.ComponentProps<typeof Stack>['screenOptions']>,
+  (...args: any[]) => any
+>;
 
 SplashScreen.preventAutoHideAsync();
 SplashScreen.setOptions({
@@ -49,11 +54,10 @@ const Layout = ({userOnboarded}: {userOnboarded: boolean}) => {
   return (
     <>
       <StatusBar
-        style={theme === 'system' ? 'auto' : theme === 'dark' ? 'light' : 'dark'}
-        backgroundColor={colors.primary}
+        style={theme === 'system' ? 'auto' : theme === 'dark' ? 'light' : 'dark'} 
       />
       <Stack screenOptions={screenOptions}>
-      <Stack.Screen name="index" options={{ title: "HackerBuzz", presentation: 'containedTransparentModal' }} />
+      <Stack.Screen name="index" options={{ title: "HackerBuzz" }} />
       <Stack.Screen name="onboarding" options={{headerShown: false, presentation: 'containedTransparentModal'}} />
       <Stack.Screen name="comments" options={{title: "Comments", headerShown: false, presentation: 'containedTransparentModal'}} />
       <Stack.Screen name="settings" options={{title: "Settings", headerRight: ()=>null, presentation: 'containedTransparentModal'}} />

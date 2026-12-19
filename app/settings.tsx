@@ -1,7 +1,6 @@
 import React from "react";
 import { useTheme } from "@/theme/context";
 import {
-  SafeAreaView,
   StyleSheet,
   Text,
   View,
@@ -14,7 +13,7 @@ import Animated, {
   FadeInRight,
   LinearTransition,
 } from "react-native-reanimated";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 
 const sections = ["Theme", "About"];
 
@@ -162,7 +161,7 @@ export default function Settings() {
                     label: "Version",
                     value: app.expo.version,
                   },
-                  { icon: "mail", label: "Contact", value: app.expo.contact },
+                  { icon: "mail", label: "Contact", value: app.expo.extra.contact },
                 ].map((item, index) => (
                   <Animated.View
                     key={item.label}

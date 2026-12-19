@@ -1,6 +1,6 @@
 import { HN_ITEM_TYPE } from "@/utility/definitions";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
-import { Router, useRouter } from "expo-router";
+import { ImperativeRouter, useRouter } from "expo-router";
 import Animated, { FadeInUp } from "react-native-reanimated";
 import { useTheme } from "@/theme/context";
 import { fetch } from "@/utility/HN_Firebase";
@@ -37,7 +37,7 @@ const styles = StyleSheet.create({
   },
 });
 
-const openStory = async (story: HN_ITEM_TYPE, router: Router) => {
+const openStory = async (story: HN_ITEM_TYPE, router:  ImperativeRouter) => {
   router.push({pathname: '/comments', params: {postData: JSON.stringify(story)}});
 }
 

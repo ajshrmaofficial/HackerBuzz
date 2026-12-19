@@ -24,7 +24,6 @@ const StoriesList = ({ currentSelectedStoryType }: { currentSelectedStoryType: H
                 renderItem={({item})=> <StoryTile id={item} />}
                 keyExtractor={(item) => `story-${item}`} 
                 contentContainerStyle={{backgroundColor: colors.primary}}
-                estimatedItemSize={100}
             />}
         </View>
     );

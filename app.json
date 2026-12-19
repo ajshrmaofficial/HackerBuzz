@@ -3,21 +3,19 @@
     "name": "HackerBuzz",
     "slug": "hackerbuzz",
     "owner": "ajshrma",
-    "contact": "ajshrmaofficial@gmail.com",
     "version": "1.4.0",
     "orientation": "portrait",
-    "icon": "./assets/images/hacker-news.jpg",
+    "icon": "./assets/images/hacker-news.png",
     "scheme": "myapp",
     "userInterfaceStyle": "automatic",
-    "newArchEnabled": true,
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.anonymous.HackerBuzz"
     },
     "android": {
       "adaptiveIcon": {
-        "foregroundImage": "./assets/images/hacker-news.jpg",
-        "backgroundColor": "#000"
+        "foregroundImage": "./assets/images/hacker-news.png",
+        "backgroundColor": "#000000"
       },
       "package": "com.anonymous.HackerBuzz"
     },
@@ -26,10 +24,10 @@
       [
         "expo-splash-screen",
         {
-          "image": "./assets/images/hacker-news.jpg",
+          "image": "./assets/images/hacker-news.png",
           "backgroundColor": "#000000",
           "dark": {
-            "image": "./assets/images/hacker-news.jpg",
+            "image": "./assets/images/hacker-news.png",
             "backgroundColor": "#000000"
           },
           "imageWidth": 200,
@@ -55,6 +53,7 @@
       "typedRoutes": true
     },
     "extra": {
+      "contact": "ajshrmaofficial@gmail.com",
       "router": {
         "origin": false
       },
