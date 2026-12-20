@@ -26,6 +26,9 @@ jobs:
 
       - name: Install Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          # default is 'tools platform-tools', but the legacy 'tools' package no longer exists
+          packages: 'platform-tools'
 
       - name: Decode Keystore File
         run: |
