@@ -25,7 +25,7 @@ jobs:
         run: npm install
 
       - name: Install Android SDK
-        uses: android-actions/setup-android@v2
+        uses: android-actions/setup-android@v3
 
       - name: Decode Keystore File
         run: |
