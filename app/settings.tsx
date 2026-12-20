@@ -15,7 +15,9 @@ import Animated, {
 } from "react-native-reanimated";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 
-const sections = ["Theme", "About"];
+import NotificationSettings from "@/components/notificationSettings";
+
+const sections = ["Theme", "Notifications", "About"];
 
 const AnimatedSafeAreaView = Animated.createAnimatedComponent(SafeAreaView);
 const AnimatedView = Animated.createAnimatedComponent(View);
@@ -151,6 +153,7 @@ export default function Settings() {
                 ))}
               </View>
             )}
+            {section === "Notifications" && <NotificationSettings />}
             {section === "About" && (
               <View style={styles.aboutContainer}>
                 {[

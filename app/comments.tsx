@@ -20,6 +20,7 @@ import { AntDesign, MaterialCommunityIcons } from "@expo/vector-icons";
 import { useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
 import React from "react";
 import { useBookmarks } from "../utility/bookmarkContext";
+import { onStoryRead } from "@/utility/notifications/store";
 import { BottomSheetMethods } from "@gorhom/bottom-sheet/lib/typescript/types";
 import { FlashList } from "@shopify/flash-list";
 
@@ -725,6 +726,11 @@ export default memo(function CommentsScreen() {
   const bottomSheetRef = useRef<BottomSheet>(null);
   const insets = useSafeAreaInsets();
   const { colors } = useTheme();
+
+  // Opening a story is the "meaningful action" for streaks and marks a bookmark as read.
+  useEffect(() => {
+    onStoryRead(postData?.id).catch(() => {});
+  }, [postData?.id]);
 
   useEffect(() => {
     const timeout = setTimeout(() => {

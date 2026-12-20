@@ -3,7 +3,7 @@
     "name": "HackerBuzz",
     "slug": "hackerbuzz",
     "owner": "ajshrma",
-    "version": "1.4.0",
+    "version": "2.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/hacker-news.png",
     "scheme": "myapp",
@@ -21,6 +21,12 @@
     },
     "plugins": [
       "expo-router",
+      [
+        "expo-notifications",
+        {
+          "enableRemoteNotifications": false
+        }
+      ],
       [
         "expo-splash-screen",
         {

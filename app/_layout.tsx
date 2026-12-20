@@ -6,10 +6,12 @@ import { StatusBar } from "expo-status-bar";
 import React, { useEffect, useMemo } from "react";
 import SettingsIcon from "@/components/settingsIcon";
 import BookmarkIcon from "@/components/bookmarkIcon";
+import NotificationBridge from "@/components/notificationBridge";
 import { BookmarkProvider } from "../utility/bookmarkContext";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as SplashScreen from 'expo-splash-screen';
+import { useReactQueryDevTools } from '@dev-plugins/react-query';
 
 const queryClient = new QueryClient();
 
@@ -56,6 +58,7 @@ const Layout = ({userOnboarded}: {userOnboarded: boolean}) => {
       <StatusBar
         style={theme === 'system' ? 'auto' : theme === 'dark' ? 'light' : 'dark'} 
       />
+      <NotificationBridge />
       <Stack screenOptions={screenOptions}>
       <Stack.Screen name="index" options={{ title: "HackerBuzz" }} />
       <Stack.Screen name="onboarding" options={{headerShown: false, presentation: 'containedTransparentModal'}} />
@@ -73,6 +76,8 @@ export default function RootLayout() {
   })
   const [userOnboarded, setUserOnboarded] = React.useState(false);
   const [isInitializing, setIsInitializing] = React.useState(true);
+
+  useReactQueryDevTools(queryClient);
 
   useEffect(() => {
     let isMounted = true;

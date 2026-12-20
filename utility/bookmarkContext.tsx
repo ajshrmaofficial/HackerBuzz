@@ -3,6 +3,8 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 
 interface BookmarkContextType {
     bookmarks: Set<number>;
+    /** False until the saved bookmarks have been read from storage. */
+    isLoaded: boolean;
     addBookmark: (bookmark: number) => void;
     removeBookmark: (bookmark: number) => void;
     checkIsBookmark: (bookmark: number) => boolean;
@@ -10,6 +12,7 @@ interface BookmarkContextType {
   
   const BookmarkContext = createContext<BookmarkContextType>({
     bookmarks: new Set(),
+    isLoaded: false,
     addBookmark: () => {},
     removeBookmark: () => {},
     checkIsBookmark: () => false,
@@ -17,6 +20,7 @@ interface BookmarkContextType {
   
   export const BookmarkProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
     const [bookmarks, setBookmarks] = useState<Set<number>>(new Set());
+    const [isLoaded, setIsLoaded] = useState(false);
   
     useEffect(() => {
       const loadBookmarks = async () => {
@@ -27,6 +31,8 @@ interface BookmarkContextType {
           }
         } catch (error) {
           console.error("Failed to load bookmarks:", error);
+        } finally {
+          setIsLoaded(true);
         }
       };
   
@@ -62,7 +68,7 @@ interface BookmarkContextType {
     }, [bookmarks]);
   
     return (
-      <BookmarkContext.Provider value={{ bookmarks, addBookmark, removeBookmark, checkIsBookmark }}>
+      <BookmarkContext.Provider value={{ bookmarks, isLoaded, addBookmark, removeBookmark, checkIsBookmark }}>
         {children}
       </BookmarkContext.Provider>
     );
