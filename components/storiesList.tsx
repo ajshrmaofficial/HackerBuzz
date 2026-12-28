@@ -17,9 +17,10 @@ const StoriesList = ({ currentSelectedStoryType }: { currentSelectedStoryType: H
     });
 
     return (
-        <View style={{ height: '100%', backgroundColor: colors.primary }}>
+        <View style={{ flex: 1, backgroundColor: colors.primary }}>
             {isLoading && <Loader />}
             {(!isLoading && data) && <FlashList<number>
+                key={currentSelectedStoryType}
                 data={data}
                 renderItem={({item})=> <StoryTile id={item} />}
                 keyExtractor={(item) => `story-${item}`} 

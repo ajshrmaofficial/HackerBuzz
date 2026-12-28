@@ -1,7 +1,8 @@
 import { HN_ITEM_TYPE } from "@/utility/definitions";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { ImperativeRouter, useRouter } from "expo-router";
-import Animated, { FadeInUp } from "react-native-reanimated";
+import { useLayoutEffect } from "react";
+import { useLayoutState } from "@shopify/flash-list";
 import { useTheme } from "@/theme/context";
 import { fetch } from "@/utility/HN_Firebase";
 import { useQuery } from "@tanstack/react-query";
@@ -41,27 +42,37 @@ const openStory = async (story: HN_ITEM_TYPE, router:  ImperativeRouter) => {
   router.push({pathname: '/comments', params: {postData: JSON.stringify(story)}});
 }
 
-const AnimatedTouchable = Animated.createAnimatedComponent(TouchableOpacity);
-
 const StoryTile = ({ id }: { id: number }) => {
   const { colors } = useTheme();
   const router = useRouter();
 
-  const { data, isLoading } = useQuery({
+  const { data, isPending } = useQuery({
        queryKey: [id],
        queryFn: ()=> fetch("item", id.toString()),
        staleTime: 5 * 60 * 1000,
        enabled: !!id,
    });
 
-  if(isLoading) {
+  const [, requestListLayout] = useLayoutState(0);
+  useLayoutEffect(() => {
+    if (!isPending) requestListLayout((version) => version + 1);
+  }, [data, isPending, requestListLayout]);
+
+  if (isPending) {
     return <StoryTileSkeleton />
   }
 
+  if (!data) {
+    return (
+      <View style={[styles.container, { borderColor: colors.border, backgroundColor: colors.primary }]}>
+        <Text style={[styles.misc, { color: colors.textSecondary }]}>Could not load this story.</Text>
+      </View>
+    );
+  }
+
   return (
-      <AnimatedTouchable
+      <TouchableOpacity
         onPress={() => openStory(data, router)}
-        entering={FadeInUp.springify()}
         activeOpacity={0.8}
       >
         <View style={[styles.container, { borderColor: colors.border, backgroundColor: colors.primary }]}>
@@ -86,7 +97,7 @@ const StoryTile = ({ id }: { id: number }) => {
           )}
         </View>
         </View>
-      </AnimatedTouchable>
+      </TouchableOpacity>
   );
 }
 

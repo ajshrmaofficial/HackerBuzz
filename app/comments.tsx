@@ -1,5 +1,5 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { useRef, useState, memo, useCallback, useEffect, useMemo, RefObject } from "react";
+import { useRef, useState, memo, useCallback, useEffect, useLayoutEffect, useMemo, RefObject } from "react";
 import {
   StyleSheet,
   Text,
@@ -22,7 +22,7 @@ import React from "react";
 import { useBookmarks } from "../utility/bookmarkContext";
 import { onStoryRead } from "@/utility/notifications/store";
 import { BottomSheetMethods } from "@gorhom/bottom-sheet/lib/typescript/types";
-import { FlashList } from "@shopify/flash-list";
+import { FlashList, useLayoutState } from "@shopify/flash-list";
 
 const MAX_COMMENT_DEPTH = 14;
 const INDENT_PER_DEPTH = 11;
@@ -316,6 +316,11 @@ const CommentRow = memo(function CommentRow({
     queryFn: () => fetch("item", id),
     staleTime: 5 * 60 * 1000,
   });
+
+  const [, requestListLayout] = useLayoutState(0);
+  useLayoutEffect(() => {
+    if (data || isError) requestListLayout((version) => version + 1);
+  }, [data, isError, requestListLayout]);
 
   const hasReplies =
     !!data?.kids &&
