@@ -1,5 +1,15 @@
 export type HN_API_ITEM_TYPE = "item" | "topstories" | "newstories" | "beststories" | "askstories" | "showstories" | "jobstories";
 
+/** The story lists shown as tabs, in order. */
+export const STORY_LISTS = [
+    "beststories",
+    "newstories",
+    "topstories",
+    "askstories",
+    "showstories",
+    "jobstories",
+] as const satisfies readonly HN_API_ITEM_TYPE[];
+
 export type HN_ITEM_TYPE = {
     id: number;
     deleted?: boolean;

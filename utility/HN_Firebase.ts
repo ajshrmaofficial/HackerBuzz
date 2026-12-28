@@ -1,7 +1,8 @@
 // import { firebase } from '@react-native-firebase/database';
 import { initializeApp } from 'firebase/app';
-import { getDatabase, ref, get } from 'firebase/database';
+import { getDatabase, ref, get, goOffline, goOnline, onValue } from 'firebase/database';
 import { HN_API_ITEM_TYPE, HN_ITEM_TYPE } from './definitions';
+import { withTimeout } from './withTimeout';
 
 /**
  * fetch function is lower level function that fetches data from firebase database 
@@ -11,12 +12,28 @@ import { HN_API_ITEM_TYPE, HN_ITEM_TYPE } from './definitions';
 
 const HN_Firebase_URL = 'https://hacker-news.firebaseio.com'; 
 const HN_API_Version = 'v0';
+const FETCH_TIMEOUT_MS = 10_000;
 
 const firebaseConfig = {
   databaseURL: HN_Firebase_URL,
 };
 const app = initializeApp(firebaseConfig);
 const db = getDatabase(app);
+
+let connected = false;
+onValue(ref(db, '.info/connected'), snapshot => {
+  connected = snapshot.val() === true;
+});
+
+/**
+ * After a spell offline, Firebase can wait up to 5 minutes before trying again,
+ * and it can't tell in React Native that the network is back. Try right away.
+ */
+export function reconnectIfDisconnected() {
+  if (connected) return;
+  goOffline(db);
+  goOnline(db);
+}
 
 // firebase.initializeApp({
 //   databaseURL: HN_Firebase_URL,
@@ -31,7 +48,8 @@ const db = getDatabase(app);
 
 export async function fetch(itemType: HN_API_ITEM_TYPE, itemId?: string | number) {
   const refString = `${HN_API_Version}/${itemType}${itemId ? '/'+itemId : ''}`;
-  const snapshot = await get(ref(db, refString));
+  // Offline, get() neither resolves nor rejects, so give up after a while.
+  const snapshot = await withTimeout(get(ref(db, refString)), FETCH_TIMEOUT_MS);
   return snapshot.val();
 }
 

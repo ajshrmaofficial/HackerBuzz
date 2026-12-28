@@ -1,9 +1,12 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { focusManager, QueryClientProvider } from "@tanstack/react-query";
 import { useFonts } from "expo-font";
 import { Stack, useRouter } from "expo-router";
 import { ThemeProvider, useTheme } from "@/theme/context";
 import { StatusBar } from "expo-status-bar";
 import React, { useEffect, useMemo } from "react";
+import { AppState } from "react-native";
+import { queryClient, restoreFeedCache } from "@/utility/queryClient";
+import { reconnectIfDisconnected } from "@/utility/HN_Firebase";
 import SettingsIcon from "@/components/settingsIcon";
 import BookmarkIcon from "@/components/bookmarkIcon";
 import NotificationBridge from "@/components/notificationBridge";
@@ -12,8 +15,6 @@ import { GestureHandlerRootView } from "react-native-gesture-handler";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as SplashScreen from 'expo-splash-screen';
 import { useReactQueryDevTools } from '@dev-plugins/react-query';
-
-const queryClient = new QueryClient();
 
 // Derived from expo-router's Stack so we don't depend on @react-navigation/native-stack directly
 type NativeStackNavigationOptions = Exclude<
@@ -79,8 +80,20 @@ export default function RootLayout() {
 
   useReactQueryDevTools(queryClient);
 
+  // TanStack Query can't see app focus in React Native by itself. This makes
+  // stale data refetch when the reader comes back.
+  useEffect(() => {
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state === 'active') reconnectIfDisconnected();
+      focusManager.setFocused(state === 'active');
+    });
+    return () => subscription.remove();
+  }, []);
+
   useEffect(() => {
     let isMounted = true;
+    // Loaded behind the splash screen, so the last feed is there on the first frame
+    const feedCache = restoreFeedCache();
     const checkOnboardingStatus = async () => {
       try {
         const onboarded = await AsyncStorage.getItem('userOnboarded');
@@ -90,6 +103,7 @@ export default function RootLayout() {
       } catch (error) {
         console.error('Error checking onboarding status:', error);
       } finally {
+        await feedCache;
         if (isMounted) {
           setIsInitializing(false);
         }
@@ -97,7 +111,10 @@ export default function RootLayout() {
     };
 
     checkOnboardingStatus();
-    return () => { isMounted = false; };
+    return () => {
+      isMounted = false;
+      feedCache.then((stopSaving) => stopSaving());
+    };
   }, []);
 
   useEffect(() => {

@@ -340,7 +340,8 @@ const CommentRow = memo(function CommentRow({
     return <CommentSkeleton depth={depth} />;
   }
 
-  if (isError || !data) {
+  // A failed refetch keeps the comment we already have
+  if (!data) {
     return (
       <View
         style={[

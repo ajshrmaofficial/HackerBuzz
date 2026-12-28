@@ -1,14 +1,12 @@
 import StoriesList from "@/components/storiesList";
 import { useMemo, useState } from "react";
-import { HN_API_ITEM_TYPE } from "@/utility/definitions";
+import { HN_API_ITEM_TYPE, STORY_LISTS } from "@/utility/definitions";
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { useTheme } from "@/theme/context";
 import React from "react";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-const storyTypeArr = ["beststories", "newstories", "topstories",  "askstories", "showstories", "jobstories"];
-
-function StoryTypeSelector({ types, onSelect, currentSelected }: { types: string[], onSelect: (type: HN_API_ITEM_TYPE) => void, currentSelected?: HN_API_ITEM_TYPE }) {
+function StoryTypeSelector({ types, onSelect, currentSelected }: { types: readonly string[], onSelect: (type: HN_API_ITEM_TYPE) => void, currentSelected?: HN_API_ITEM_TYPE }) {
   const { colors } = useTheme();
 
   const styles = useMemo(()=>StyleSheet.create({
@@ -57,8 +55,9 @@ export default function Home() {
 
   return (
     <View style={{paddingBottom: insets.bottom, flex: 1, }}>
-      <StoryTypeSelector types={storyTypeArr} currentSelected={selectedStoryType} onSelect={setSelectedStoryType} />
-      <StoriesList currentSelectedStoryType={selectedStoryType} />
+      <StoryTypeSelector types={STORY_LISTS} currentSelected={selectedStoryType} onSelect={setSelectedStoryType} />
+      {/* Keyed so each tab starts with a fresh list at the top */}
+      <StoriesList key={selectedStoryType} currentSelectedStoryType={selectedStoryType} />
     </View>
   );
 }
