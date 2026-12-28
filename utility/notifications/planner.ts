@@ -66,6 +66,8 @@ export const MAX_BOOKMARK_REMINDERS = 2;
 export const BOOKMARK_GAP_DAYS = 2;
 export const QUIET_START_HOUR = 8;
 export const QUIET_END_HOUR = 21;
+/** A session, or visit, starts at least this long after the previous one started. */
+export const SESSION_GAP_MS = 30 * 60_000;
 
 const DAY_MS = 86_400_000;
 
@@ -189,7 +191,7 @@ export function learnReadingTime(opens: number[], now = Date.now()) {
 /** A session counts only if the previous one was at least 30 minutes ago. */
 export function recordSession(s: NotifState, nowMs: number): NotifState {
   const last = s.opens[s.opens.length - 1];
-  if (last && nowMs - last < 30 * 60_000) return s;
+  if (last && nowMs - last < SESSION_GAP_MS) return s;
   return { ...s, opens: [...s.opens, nowMs].slice(-30) };
 }
 

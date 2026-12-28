@@ -21,6 +21,8 @@ import { useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
 import React from "react";
 import { useBookmarks } from "../utility/bookmarkContext";
 import { onStoryRead } from "@/utility/notifications/store";
+import { isNewComment } from "@/utility/history/history";
+import { openDiscussion } from "@/utility/history/store";
 import { BottomSheetMethods } from "@gorhom/bottom-sheet/lib/typescript/types";
 import { FlashList, useLayoutState } from "@shopify/flash-list";
 
@@ -53,6 +55,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     marginHorizontal: 12,
     borderWidth: StyleSheet.hairlineWidth,
+  },
+  newComment: {
+    borderLeftWidth: 3,
   },
   commentHeader: {
     flexDirection: "row",
@@ -299,6 +304,8 @@ type CommentRowProps = {
   maxDepth: number;
   collapsedIds: ReadonlySet<number>;
   onToggleCollapsed: (commentId: number) => void;
+  /** When the story was last opened (ms); later comments are marked. */
+  newSince?: number;
 };
 
 const CommentRow = memo(function CommentRow({
@@ -307,6 +314,7 @@ const CommentRow = memo(function CommentRow({
   maxDepth,
   collapsedIds,
   onToggleCollapsed,
+  newSince,
 }: CommentRowProps) {
   const { colors } = useTheme();
   const indent = Math.min(depth, MAX_VISUAL_DEPTH) * INDENT_PER_DEPTH;
@@ -393,6 +401,7 @@ const CommentRow = memo(function CommentRow({
           borderColor: colors.commentBorder,
           backgroundColor: depth === 0 ? colors.primary : colors.secondary,
         },
+        isNewComment(data.time, newSince) && [styles.newComment, { borderLeftColor: colors.link }],
       ]}
     >
       <Pressable
@@ -491,9 +500,11 @@ const CommentsList = memo(
   ({
     postData,
     bottomSheetRef,
+    newSince,
   }: {
     postData: HN_ITEM_TYPE;
     bottomSheetRef: RefObject<BottomSheetMethods | null>;
+    newSince?: number;
   }) => {
     const queryClient = useQueryClient();
     const { colors } = useTheme();
@@ -547,9 +558,10 @@ const CommentsList = memo(
           maxDepth={MAX_COMMENT_DEPTH}
           collapsedIds={collapsedIds}
           onToggleCollapsed={toggleCollapsed}
+          newSince={newSince}
         />
       ),
-      [collapsedIds, toggleCollapsed],
+      [collapsedIds, toggleCollapsed, newSince],
     );
 
     const keyExtractor = useCallback((item: { id: number; depth: number }) => {
@@ -589,7 +601,7 @@ const CommentsList = memo(
           renderItem={renderItem}
           keyExtractor={keyExtractor}
           ListHeaderComponent={listHeader}
-          extraData={collapseSignature}
+          extraData={`${newSince}|${collapseSignature}`}
           contentContainerStyle={{
             paddingBottom: 16,
             backgroundColor: colors.primary,
@@ -726,9 +738,9 @@ const HeaderActions = memo(
 );
 
 export default memo(function CommentsScreen() {
-  const postData = JSON.parse(
-    useLocalSearchParams().postData as string,
-  ) as HN_ITEM_TYPE;
+  const rawPostData = useLocalSearchParams().postData as string;
+  // Parsed once: a new object on every render would re-run the effects below
+  const postData = useMemo(() => JSON.parse(rawPostData) as HN_ITEM_TYPE, [rawPostData]);
   const bottomSheetRef = useRef<BottomSheet>(null);
   const insets = useSafeAreaInsets();
   const { colors } = useTheme();
@@ -737,6 +749,15 @@ export default memo(function CommentsScreen() {
   useEffect(() => {
     onStoryRead(postData?.id).catch(() => {});
   }, [postData?.id]);
+
+  // Saved in the history, keeping the earlier opening time for as long as the screen is open
+  const [newSince, setNewSince] = useState<number>();
+  const recordedId = useRef<number>(undefined);
+  useEffect(() => {
+    if (recordedId.current === postData.id) return; // a second run would overwrite that time
+    recordedId.current = postData.id;
+    openDiscussion(postData).then(setNewSince).catch(() => {});
+  }, [postData]);
 
   useEffect(() => {
     const timeout = setTimeout(() => {
@@ -768,7 +789,7 @@ export default memo(function CommentsScreen() {
         },
       ]}
     >
-      <CommentsList postData={postData} bottomSheetRef={bottomSheetRef} />
+      <CommentsList postData={postData} bottomSheetRef={bottomSheetRef} newSince={newSince} />
       <BottomSheetBroswer ref={bottomSheetRef} url={postData.url} />
     </View>
   );

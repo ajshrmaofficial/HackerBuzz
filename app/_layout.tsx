@@ -7,6 +7,7 @@ import React, { useEffect, useMemo } from "react";
 import { AppState } from "react-native";
 import { queryClient, restoreFeedCache } from "@/utility/queryClient";
 import { reconnectIfDisconnected } from "@/utility/HN_Firebase";
+import { beginVisit } from "@/utility/history/store";
 import SettingsIcon from "@/components/settingsIcon";
 import BookmarkIcon from "@/components/bookmarkIcon";
 import NotificationBridge from "@/components/notificationBridge";
@@ -84,7 +85,10 @@ export default function RootLayout() {
   // stale data refetch when the reader comes back.
   useEffect(() => {
     const subscription = AppState.addEventListener('change', (state) => {
-      if (state === 'active') reconnectIfDisconnected();
+      if (state === 'active') {
+        reconnectIfDisconnected();
+        void beginVisit();
+      }
       focusManager.setFocused(state === 'active');
     });
     return () => subscription.remove();
@@ -94,6 +98,8 @@ export default function RootLayout() {
     let isMounted = true;
     // Loaded behind the splash screen, so the last feed is there on the first frame
     const feedCache = restoreFeedCache();
+    // Also needed on the first frame, so badges and comment counts don't pop in
+    const history = beginVisit();
     const checkOnboardingStatus = async () => {
       try {
         const onboarded = await AsyncStorage.getItem('userOnboarded');
@@ -104,6 +110,7 @@ export default function RootLayout() {
         console.error('Error checking onboarding status:', error);
       } finally {
         await feedCache;
+        await history;
         if (isMounted) {
           setIsInitializing(false);
         }

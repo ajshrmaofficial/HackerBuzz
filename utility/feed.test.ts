@@ -1,5 +1,5 @@
 import { describe, expect, it } from '@jest/globals';
-import { countNewIds, isItemQueryKey } from './feed';
+import { countNewIds, isItemQueryKey, pillText } from './feed';
 
 describe('countNewIds', () => {
   it('counts ids that are not on screen', () => {
@@ -12,6 +12,19 @@ describe('countNewIds', () => {
 
   it('ignores stories that dropped off the list', () => {
     expect(countNewIds([1, 2, 3], [1])).toBe(0);
+  });
+});
+
+describe('pillText', () => {
+  it('counts the new stories on newest-first lists', () => {
+    expect(pillText('newstories', 5).text).toBe('↑ 5 new stories');
+    expect(pillText('jobstories', 1).text).toBe('↑ 1 new story');
+  });
+
+  it('only offers a refresh on ranked lists', () => {
+    for (const list of ['beststories', 'topstories', 'askstories', 'showstories']) {
+      expect(pillText(list, 5)).toEqual({ text: '↻ Refresh list', accessibilityLabel: 'Refresh list' });
+    }
   });
 });
 

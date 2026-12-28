@@ -1,9 +1,12 @@
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { useTheme } from "@/theme/context";
+import { pillText } from "@/utility/feed";
 
-const NewStoriesPill = ({ count, onPress }: { count: number; onPress: () => void }) => {
+type NewStoriesPillProps = { list: string; count: number; onPress: () => void };
+
+const NewStoriesPill = ({ list, count, onPress }: NewStoriesPillProps) => {
   const { colors } = useTheme();
-  const label = `${count} new ${count === 1 ? "story" : "stories"}`;
+  const { text, accessibilityLabel } = pillText(list, count);
 
   return (
     <View style={styles.wrap} pointerEvents="box-none">
@@ -11,9 +14,9 @@ const NewStoriesPill = ({ count, onPress }: { count: number; onPress: () => void
         onPress={onPress}
         style={[styles.pill, { backgroundColor: colors.link }]}
         accessibilityRole="button"
-        accessibilityLabel={`Show ${label}`}
+        accessibilityLabel={accessibilityLabel}
       >
-        <Text style={[styles.text, { color: colors.primary }]}>{`↑ ${label}`}</Text>
+        <Text style={[styles.text, { color: colors.primary }]}>{text}</Text>
       </TouchableOpacity>
     </View>
   );

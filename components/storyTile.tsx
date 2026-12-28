@@ -6,6 +6,8 @@ import { useLayoutState } from "@shopify/flash-list";
 import { useTheme } from "@/theme/context";
 import { fetch } from "@/utility/HN_Firebase";
 import { useQuery } from "@tanstack/react-query";
+import { addedComments } from "@/utility/history/history";
+import { useIsNewStory, useOpenedStory } from "@/utility/history/store";
 import StoryTileSkeleton from "./storyTileSkeleton";
 
 const styles = StyleSheet.create({
@@ -36,15 +38,31 @@ const styles = StyleSheet.create({
   misc: {
     fontSize: 10,
   },
+  // No vertical padding: the badge must not change the row's height
+  newBadge: {
+    fontSize: 10,
+    fontWeight: "700",
+    paddingHorizontal: 4,
+    borderRadius: 3,
+    overflow: "hidden",
+  },
 });
 
 const openStory = async (story: HN_ITEM_TYPE, router:  ImperativeRouter) => {
   router.push({pathname: '/comments', params: {postData: JSON.stringify(story)}});
 }
 
-const StoryTile = ({ id }: { id: number }) => {
+type StoryTileProps = {
+  id: number;
+  /** The list this tile is in. NEW badges only show inside a list. */
+  list?: string;
+};
+
+const StoryTile = ({ id, list }: StoryTileProps) => {
   const { colors } = useTheme();
   const router = useRouter();
+  const opened = useOpenedStory(id);
+  const isNew = useIsNewStory(list, id);
 
   const { data, isPending } = useQuery({
        queryKey: [id],
@@ -70,6 +88,8 @@ const StoryTile = ({ id }: { id: number }) => {
     );
   }
 
+  const newComments = addedComments(opened, data.descendants);
+
   return (
       <TouchableOpacity
         onPress={() => openStory(data, router)}
@@ -91,9 +111,17 @@ const StoryTile = ({ id }: { id: number }) => {
           </View>
         </View>
         <View style={{ flexDirection: "row", columnGap: 10 }}>
+          {isNew && (
+            <Text style={[styles.newBadge, { color: colors.primary, backgroundColor: colors.link }]}>NEW</Text>
+          )}
           <Text style={[styles.misc, { color: colors.text }]}>▲ {data.score}</Text>
           {data?.kids && data.kids.length > 0 && (
             <Text style={[styles.misc, { color: colors.text }]}>💬 {data.kids.length}</Text>
+          )}
+          {newComments > 0 && (
+            <Text style={[styles.misc, { color: colors.link, fontWeight: "600" }]}>
+              +{newComments} {newComments === 1 ? "comment" : "comments"}
+            </Text>
           )}
         </View>
         </View>

@@ -1,10 +1,11 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { RefreshControl, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { FlashList } from "@shopify/flash-list";
 import { useTheme } from "@/theme/context";
 import { HN_API_ITEM_TYPE } from "@/utility/definitions";
 import { countNewIds, isItemQueryKey } from "@/utility/feed";
+import { seeStories } from "@/utility/history/store";
 import { fetch, reconnectIfDisconnected } from "@/utility/HN_Firebase";
 import { withTimeout } from "@/utility/withTimeout";
 import Loader from "./loader";
@@ -29,6 +30,12 @@ const StoriesList = ({ currentSelectedStoryType }: { currentSelectedStoryType: H
     // The ids on screen. Newer results wait until the reader asks for them.
     const [screen, setScreen] = useState<{ ids: number[]; version: number }>();
     if (!screen && latest) setScreen({ ids: latest, version: 0 });
+
+    // Remembered so that a later visit can tell which stories are new
+    const shownIds = screen?.ids;
+    useEffect(() => {
+        if (shownIds) void seeStories(currentSelectedStoryType, shownIds);
+    }, [currentSelectedStoryType, shownIds]);
 
     const show = (ids: number[]) =>
         setScreen((previous) =>
@@ -63,7 +70,7 @@ const StoriesList = ({ currentSelectedStoryType }: { currentSelectedStoryType: H
                     // A new instance for each applied list, so it starts at the top
                     key={screen.version}
                     data={screen.ids}
-                    renderItem={({item})=> <StoryTile id={item} />}
+                    renderItem={({item})=> <StoryTile id={item} list={currentSelectedStoryType} />}
                     keyExtractor={(item) => `story-${item}`}
                     contentContainerStyle={{backgroundColor: colors.primary}}
                     refreshControl={
@@ -93,7 +100,7 @@ const StoriesList = ({ currentSelectedStoryType }: { currentSelectedStoryType: H
                     </TouchableOpacity>
                 </View>
             )}
-            {!refreshing && newCount > 0 && latest && <NewStoriesPill count={newCount} onPress={() => show(latest)} />}
+            {!refreshing && newCount > 0 && latest && <NewStoriesPill list={currentSelectedStoryType} count={newCount} onPress={() => show(latest)} />}
         </View>
     );
 }
