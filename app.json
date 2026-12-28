@@ -3,7 +3,7 @@
     "name": "HackerBuzz",
     "slug": "hackerbuzz",
     "owner": "ajshrma",
-    "version": "2.1.0",
+    "version": "2.2.0",
     "orientation": "portrait",
     "icon": "./assets/images/hacker-news.png",
     "scheme": "myapp",
@@ -17,7 +17,7 @@
         "foregroundImage": "./assets/images/hacker-news.png",
         "backgroundColor": "#000000"
       },
-      "versionCode": 20100,
+      "versionCode": 20200,
       "package": "com.anonymous.HackerBuzz"
     },
     "plugins": [
