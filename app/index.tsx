@@ -6,6 +6,16 @@ import { useTheme } from "@/theme/context";
 import React from "react";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+/** Display names only. The list names stay as they are: they are query keys. */
+const TAB_LABELS: Record<string, string> = {
+  beststories: "Best",
+  newstories: "New",
+  topstories: "Top",
+  askstories: "Ask",
+  showstories: "Show",
+  jobstories: "Jobs",
+};
+
 function StoryTypeSelector({ types, onSelect, currentSelected }: { types: readonly string[], onSelect: (type: HN_API_ITEM_TYPE) => void, currentSelected?: HN_API_ITEM_TYPE }) {
   const { colors } = useTheme();
 
@@ -40,8 +50,14 @@ function StoryTypeSelector({ types, onSelect, currentSelected }: { types: readon
     <View style={styles.selectorContainer}>
       <ScrollView horizontal showsHorizontalScrollIndicator={false}>
       {types.map((type) => (
-        <TouchableOpacity key={type} onPress={() => onSelect(type as HN_API_ITEM_TYPE)} style={[styles.tag, currentSelected === type ? styles.activeTag : {}]}>
-          <Text style={styles.tagText}>{type}</Text>
+        <TouchableOpacity
+          key={type}
+          onPress={() => onSelect(type as HN_API_ITEM_TYPE)}
+          style={[styles.tag, currentSelected === type ? styles.activeTag : {}]}
+          accessibilityRole="tab"
+          accessibilityState={{ selected: currentSelected === type }}
+        >
+          <Text style={styles.tagText}>{TAB_LABELS[type] ?? type}</Text>
         </TouchableOpacity>
       ))}
       </ScrollView>

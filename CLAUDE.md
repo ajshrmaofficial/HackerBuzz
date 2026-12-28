@@ -15,6 +15,18 @@ Development follows milestones described in `internal-docs/`. The plan, status t
 - **Never edit version numbers or create tags by hand.** Releases go through `npm run release`, which Ajay runs.
 - **Do not break saved data.** People upgrade over their existing install.
 
+## Design philosophy
+
+The UI is deliberately plain, and that is why it looks coherent. New work must blend in, not stand out.
+
+- **Reuse before inventing.** Look at the existing screens first (in code and on a device or emulator) and copy their patterns: the same pill tabs with a thin border for the selected one, the same bordered cards, the same small text sizes, the same icons (`AntDesign` and `MaterialCommunityIcons` line icons, not emoji, for new controls and marks).
+- **Colors only from `theme/colors.ts`.** No new colors, and check light and dark. Do not use the link color as a big fill.
+- **Quiet by default.** No bold or filled emphasis, no extra weight, no new shapes unless the milestone file asks for it. One accent at a time.
+- **Change what was asked.** A request to rename or add something is not a request to restyle it. Keep the existing look and change only the content.
+- **Row height stays stable.** Add information to existing lines, not new lines or taller marks.
+- **If unsure, show the plain version** and say what else you considered. Do not decide on a bolder look yourself.
+- Look at a screenshot of every UI change before calling it done, and compare it with the screens around it.
+
 ## Starting a milestone
 
 1. Read `internal-docs/README.md`, `internal-docs/existing.md` and the milestone file (`internal-docs/mN-*.md`). Unless Ajay names one, take the first that is `Todo` or `In progress`.

@@ -6,7 +6,6 @@ import {
   TouchableOpacity,
   View,
   Pressable,
-  Share,
 } from "react-native";
 import HTMLView from "react-native-htmlview";
 import BottomSheet from "@gorhom/bottom-sheet";
@@ -23,6 +22,7 @@ import { useBookmarks } from "../utility/bookmarkContext";
 import { onStoryRead } from "@/utility/notifications/store";
 import { isNewComment } from "@/utility/history/history";
 import { openDiscussion } from "@/utility/history/store";
+import { shareStory } from "@/utility/shareStory";
 import { BottomSheetMethods } from "@gorhom/bottom-sheet/lib/typescript/types";
 import { FlashList, useLayoutState } from "@shopify/flash-list";
 
@@ -625,21 +625,7 @@ const HeaderActions = memo(
     const router = useRouter();
     const isBookmarked = checkIsBookmark?.(postData.id) ?? false;
 
-    const handleShare = useCallback(async () => {
-      const hnUrl = `https://news.ycombinator.com/item?id=${postData.id}`;
-      const shareObject = {
-        message: postData.url
-          ? `${postData.title}\n\nArticle: ${postData.url}\n\nDiscussion: ${hnUrl}`
-          : `${postData.title}\n\n${hnUrl}`,
-        url: undefined,
-        title: postData.title,
-      };
-      try {
-        await Share.share(shareObject);
-      } catch (error) {
-        console.error("Failed to share post:", error);
-      }
-    }, [postData]);
+    const handleShare = useCallback(() => shareStory(postData), [postData]);
 
     const handleBookmark = useCallback(() => {
       if (isBookmarked) {
