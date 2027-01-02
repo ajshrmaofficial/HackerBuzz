@@ -1,9 +1,7 @@
 import { HN_ITEM_TYPE } from "@/utility/definitions";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { ImperativeRouter, useRouter } from "expo-router";
-import { useEffect, useLayoutEffect, useRef } from "react";
-import Animated, { SharedValue, useAnimatedStyle } from "react-native-reanimated";
-import ReanimatedSwipeable, { SwipeDirection, SwipeableMethods } from "react-native-gesture-handler/ReanimatedSwipeable";
+import { useLayoutEffect } from "react";
 import * as Haptics from "expo-haptics";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { useLayoutState } from "@shopify/flash-list";
@@ -16,6 +14,7 @@ import { useBookmarks } from "@/utility/bookmarkContext";
 import { ageLabel, domainOf, isHot } from "@/utility/storyFacts";
 import { shareStory } from "@/utility/shareStory";
 import StoryTileSkeleton from "./storyTileSkeleton";
+import SwipeRow from "./swipeRow";
 
 const styles = StyleSheet.create({
   container: {
@@ -55,19 +54,6 @@ const styles = StyleSheet.create({
     right: 0,
     top: 0,
   },
-  // Same vertical margin as the tile, so the panel is as tall as the card
-  actionPanel: {
-    width: 84,
-    marginVertical: 5,
-    marginHorizontal: 5,
-    borderRadius: 5,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  actionText: {
-    fontSize: 12,
-    fontWeight: "700",
-  },
   misc: {
     fontSize: 10,
   },
@@ -80,21 +66,6 @@ const styles = StyleSheet.create({
     overflow: "hidden",
   },
 });
-
-/** Swipe panel. Invisible until the row moves, so it never peeks out around the card at rest. */
-const ActionPanel = ({ label, progress, background, color }: {
-  label: string;
-  progress: SharedValue<number>;
-  background: string;
-  color: string;
-}) => {
-  const visibility = useAnimatedStyle(() => ({ opacity: progress.value > 0 ? 1 : 0 }));
-  return (
-    <Animated.View style={[styles.actionPanel, { backgroundColor: background }, visibility]}>
-      <Text style={[styles.actionText, { color }]}>{label}</Text>
-    </Animated.View>
-  );
-};
 
 const openStory = async (story: HN_ITEM_TYPE, router:  ImperativeRouter) => {
   router.push({pathname: '/comments', params: {postData: JSON.stringify(story)}});
@@ -115,12 +86,6 @@ const StoryTile = ({ id, list, dimmed }: StoryTileProps) => {
   const isNew = useIsNewStory(list, id);
   const { addBookmark, removeBookmark, checkIsBookmark } = useBookmarks();
   const isBookmarked = checkIsBookmark(id);
-
-  // FlashList reuses rows: a row that gets another story must not stay half open.
-  const swipeRef = useRef<SwipeableMethods>(null);
-  useEffect(() => {
-    swipeRef.current?.close();
-  }, [id]);
 
   const { data, isPending } = useQuery({
        queryKey: [id],
@@ -153,33 +118,24 @@ const StoryTile = ({ id, list, dimmed }: StoryTileProps) => {
   const hot = isHot(data, now);
   const age = ageLabel(data.time, now);
 
-  const onSwipeOpen = (direction: SwipeDirection.LEFT | SwipeDirection.RIGHT) => {
-    // The panel opened on the side the finger moved away from: RIGHT = swiped right.
-    if (direction === SwipeDirection.RIGHT) {
-      if (isBookmarked) removeBookmark(id);
-      else addBookmark(id);
-    } else {
-      shareStory(data);
-    }
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
-    swipeRef.current?.close();
+  const buzz = () => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+  const onSwipeRight = () => {
+    if (isBookmarked) removeBookmark(id);
+    else addBookmark(id);
+    buzz();
+  };
+  const onSwipeLeft = () => {
+    shareStory(data);
+    buzz();
   };
 
-  const actionPanel = (label: string) => (progress: SharedValue<number>) => (
-    <ActionPanel label={label} progress={progress} background={colors.link} color={colors.primary} />
-  );
-
   return (
-    <ReanimatedSwipeable
-      ref={swipeRef}
-      friction={2}
-      overshootLeft={false}
-      overshootRight={false}
-      dragOffsetFromLeft={20}
-      dragOffsetFromRight={-20}
-      renderLeftActions={actionPanel(isBookmarked ? "Unsave" : "Save")}
-      renderRightActions={actionPanel("Share")}
-      onSwipeableOpen={onSwipeOpen}
+    <SwipeRow
+      resetKey={id}
+      rightLabel={isBookmarked ? "Unsave" : "Save"}
+      leftLabel="Share"
+      onSwipeRight={onSwipeRight}
+      onSwipeLeft={onSwipeLeft}
     >
       <TouchableOpacity
         onPress={() => openStory(data, router)}
@@ -228,7 +184,7 @@ const StoryTile = ({ id, list, dimmed }: StoryTileProps) => {
           </View>
         </View>
       </TouchableOpacity>
-    </ReanimatedSwipeable>
+    </SwipeRow>
   );
 }
 
