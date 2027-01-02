@@ -35,6 +35,17 @@ The UI is deliberately plain, and that is why it looks coherent. New work must b
 4. Check the milestone's assumptions against the current code, then share a short plan and wait for Ajay's OK before changing code.
 5. Set the milestone to `In progress` in the README table.
 
+## Review after each feature
+
+A milestone is a list of features (for example M3-01, M3-02, M3-03). Build **one feature at a time**:
+
+1. Finish the feature: code, tests, type check, and a look at it running when it has UI.
+2. **Stop and review the code with Ajay.** Say which files changed and why, what the key decisions were, what was tested and what was not, and anything you are unsure about. Point at the diff (`git diff`); do not just summarise it.
+3. Wait for Ajay's feedback. Fix what comes out of the review.
+4. Only then start the next feature. Never batch several features into one review.
+
+Plan the milestone in that order (step 4 of "Starting a milestone" should list features one by one). Bug fixes found later get the same treatment: show the fix and stop.
+
 ## Finishing a milestone
 
 1. Run the checks below. Add Jest tests for new logic.
